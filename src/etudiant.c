@@ -1,17 +1,30 @@
-#include "etudiant.h"
+
 #include <stdio.h>
+#include "etudiant.h"
 #include "stats.h"
 
-void afficher_etudiant(const Etudiant *e) {
-    printf("ID: %d\n", e->id);
-    printf("Nom: %s\n", e->nom);
-    printf("Notes: ");
-    for (int i = 0; i < NB_NOTES_MAX; i++) {
-        printf("%.2f ", e->notes[i]);
+int ecrire_etudiant_csv(FILE *fichier, const Etudiant *e)
+{
+    if (fichier == NULL || e == NULL) {
+        return 0;
     }
+
     double moyenne = calculer_moyenne(e->notes, NB_NOTES_MAX);
+
     const char *mention = determiner_mention(moyenne);
-    
-    printf("\nMoyenne: %.2f\n", moyenne);
-    printf("Mention: %s\n", mention);
+
+    int resultat = fprintf(
+        fichier,
+        "%d;%s;%.2f;%.2f;%.2f;%.2f;%.2f;%s\n",
+        e->id,
+        e->nom,
+        e->notes[0],
+        e->notes[1],
+        e->notes[2],
+        e->notes[3],
+        moyenne,
+        mention
+    );
+
+    return resultat >= 0;
 }

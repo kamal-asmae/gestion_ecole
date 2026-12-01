@@ -1,14 +1,34 @@
+
 #include <stdio.h>
-#include "etudiant.h"
 #include <stdlib.h>
 
-int main() {
-         
-     Etudiant e1 = {1, "asmae", {15.50, 18.0, 12.0, 14.0}};
-     Etudiant e2 = {2, "kamal", {12.0, 17.0, 14.0, 16.0}};
+#include "etudiant.h"
+#include "fichier.h"
 
-    afficher_etudiant(&e1);
-    afficher_etudiant(&e2);
+int main(void)
+{
+    Etudiant *etudiants = NULL;
+    int nb_etudiants = 0;
+
+    const char *fichier_entree = "data/etudiants.csv";
+    const char *fichier_sortie = "data/resultats.csv";
+
+    if (!lire_csv(fichier_entree, &etudiants, &nb_etudiants)) {
+        printf("Echec de lecture du fichier CSV.\n");
+        return 1;
+    }
+
+    if (!ecrire_csv(fichier_sortie, etudiants, nb_etudiants)) {
+        printf("Echec de creation du fichier resultats.\n");
+        free(etudiants);
+        return 1;
+    }
+
+    free(etudiants);
+
+    printf("Traitement termine avec succes.\n");
+    printf("Nombre d'etudiants traites : %d\n", nb_etudiants);
+    printf("Resultats enregistres dans : %s\n", fichier_sortie);
 
     return 0;
 }
